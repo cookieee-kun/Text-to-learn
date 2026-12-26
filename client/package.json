@@ -2,12 +2,28 @@
   "name": "@text-to-learn/client",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc --noEmit && vite build", "typecheck": "tsc --noEmit" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
   "dependencies": {
-    "react": "^19", "react-dom": "^19", "clsx": "^2", "tailwind-merge": "^3"
+    "@auth0/auth0-react": "^2.32.0",
+    "clsx": "^2",
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwind-merge": "^3"
   },
   "devDependencies": {
-    "@types/react": "^19", "@types/react-dom": "^19", "@vitejs/plugin-react": "^6",
-    "vite": "^8", "tailwindcss": "^4", "@tailwindcss/vite": "^4"
+    "@tailwindcss/vite": "^4",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "^4",
+    "vite": "^8",
+    "vitest": "^4.1.12"
   }
 }

@@ -1,6 +1,32 @@
-import { z } from "zod";
-import { app } from "./app.js";
+import { requireUser } from "./auth.js";
+import mongoose from "mongoose";
+import { createApp } from "./app.js";
+import { environment, readAuthSettings } from "./config.js";
+import { connectDatabase } from "./database.js";
 
-const port = z.coerce.number().int().min(1).max(65535).default(3000).parse(process.env.PORT);
+const config = environment.parse(process.env);
+const app = createApp(requireUser(readAuthSettings(process.env)));
+try {
+  await connectDatabase(config.MONGODB_URI);
+} catch {
+  console.error("MongoDB connection failed. Check MONGODB_URI and database availability.");
+  process.exit(1);
+}
 
-app.listen(port, () => console.log(`Text-to-Learn API listening on port ${port}`));
+const server = app.listen(config.PORT, () => {
+  console.log(`Text-to-Learn API listening on port ${config.PORT}`);
+});
+
+let stopping = false;
+function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  setTimeout(() => process.exit(1), 10000).unref();
+  server.close(async (error) => {
+    if (error) process.exitCode = 1;
+    await mongoose.disconnect();
+  });
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
