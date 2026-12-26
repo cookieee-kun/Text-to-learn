@@ -1,1 +1,479 @@
 @import "tailwindcss";
+body {
+  font-family: "DM Sans Variable", sans-serif;
+  background: #fcfbf7;
+  color: #193933;
+}
+button,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #c27821;
+  outline-offset: 3px;
+}
+main:focus {
+  outline: none;
+}
+.side {
+  width: 242px;
+  background: #f1f2eb;
+  border-right: 1px solid #e4e6dd;
+  padding: 39px 22px 28px;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  overflow: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -1px;
+}
+.side .brand {
+  margin-left: 6px;
+}
+nav {
+  display: grid;
+  gap: 7px;
+  margin-top: 56px;
+}
+nav a,
+.back,
+.meta,
+.search,
+summary,
+details a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+nav a {
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #51625c;
+  font-weight: 600;
+  font-size: 15px;
+}
+nav svg {
+  width: 20px;
+  height: 20px;
+}
+nav a:hover {
+  background: #e9ebe3;
+}
+nav a.active {
+  background: #d7e9df;
+  color: #07594c;
+}
+header {
+  padding: 16px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e8e7df;
+}
+@media (min-width: 768px) {
+  header {
+    display: none;
+  }
+}
+dialog::backdrop {
+  background: #10282477;
+}
+dialog .side {
+  display: flex;
+  width: min(320px, 92vw);
+  padding-top: 22px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+main {
+  margin-left: 242px;
+  padding: 50px clamp(26px, 5vw, 96px) 80px;
+  overflow-wrap: anywhere;
+}
+main > * {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+h1,
+.hero h2,
+.section-title,
+.reader h2 {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 540;
+  letter-spacing: -0.04em;
+  line-height: 1.13;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+h1 {
+  font-size: clamp(34px, 3.25vw, 54px);
+}
+.search {
+  background: white;
+  border: 1px solid #dedfd7;
+  border-radius: 14px;
+  padding: 12px 16px;
+  color: #6a7671;
+  font-size: 14px;
+  width: min(26vw, 290px);
+}
+.search input {
+  min-width: 0;
+  width: 100%;
+  outline: none;
+}
+.search:focus-within {
+  outline: 2px solid #126356;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: #103e42;
+  color: #fff8e9;
+  border-radius: 24px;
+  padding: clamp(32px, 3.2vw, 55px);
+  isolation: isolate;
+}
+.sky {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 65%;
+}
+.hero .relative {
+  max-width: 48%;
+}
+.eyebrow {
+  font-weight: 750;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #19695d;
+}
+.hero .eyebrow {
+  color: #ffdf99;
+}
+.hero h2 {
+  font-size: clamp(38px, 3.8vw, 60px);
+  margin: 14px 0;
+  max-width: 8.8em;
+  text-wrap: balance;
+}
+.hero p {
+  color: #dfebe5;
+  line-height: 1.55;
+  margin-bottom: 26px;
+  max-width: 365px;
+}
+.section-title,
+.reader h2 {
+  font-size: 28px;
+  margin-block: 38px 20px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.card {
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 2px 4px #22331c08,
+    inset 0 0 0 1px #e2e3dc;
+}
+.card a {
+  display: block;
+  height: 100%;
+}
+.card:focus-within {
+  outline: 3px solid #c27821;
+}
+.cover {
+  width: 100%;
+  aspect-ratio: 2.08;
+  display: block;
+}
+.cover .sky {
+  width: 100%;
+}
+.save {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: #fffffff2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.save[aria-pressed="true"] {
+  color: #126356;
+}
+.meta {
+  font-size: 13px;
+  color: #586763;
+  gap: 7px;
+  margin-top: 12px;
+}
+.meta svg {
+  width: 15px;
+  height: 15px;
+}
+.reader {
+  max-width: 820px;
+}
+.reader h1 {
+  margin-top: 14px;
+}
+.back {
+  margin-bottom: 45px;
+  font-weight: 600;
+  font-size: 14px;
+}
+details,
+.reader section {
+  border: 1px solid #dedfd7;
+  background: white;
+  border-radius: 16px;
+  margin-top: 16px;
+}
+summary,
+details a {
+  padding: 20px;
+  list-style: none;
+  font-weight: 700;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary span {
+  color: #127163;
+  font-size: 14px;
+}
+summary svg,
+details a svg:last-child {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+details a {
+  border-top: 1px solid #e8ede7;
+  font-weight: 500;
+  padding-block: 16px;
+}
+details a:hover {
+  background: #eef5ef;
+}
+.reader section {
+  padding: 24px;
+}
+.reader h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+.reader ul {
+  list-style: disc;
+  padding-left: 22px;
+  line-height: 1.9;
+}
+@media (max-width: 1140px) {
+  .side {
+    width: 212px;
+    padding-inline: 12px;
+  }
+  main {
+    margin-left: 212px;
+    padding-inline: 3vw;
+  }
+  .cards {
+    gap: 14px;
+  }
+  .card h3 {
+    font-size: 16px;
+  }
+  .card .p-5 {
+    padding: 16px;
+  }
+  .meta {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .hero .sky {
+    width: 100%;
+    right: -12%;
+  }
+}
+@media (max-width: 980px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero .sky {
+    width: 100%;
+    right: -22%;
+  }
+  .hero {
+    background: linear-gradient(90deg, #103e42 42%, transparent), #103e42;
+  }
+  .hero:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #103e42 38%, transparent 75%);
+  }
+  .hero .sky {
+    z-index: -2;
+  }
+}
+@media (max-width: 767px) {
+  main {
+    margin: 0;
+    padding: 28px 5% 56px;
+  }
+  .search {
+    width: 40%;
+  }
+}
+@media (max-width: 640px) {
+  .heading {
+    align-items: stretch;
+    flex-direction: column;
+    margin-bottom: 20px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hero {
+    padding: 26px 24px 183px;
+  }
+  .hero .relative,
+  .search {
+    width: 100%;
+    max-width: none;
+  }
+  .hero h2 {
+    font-size: 36px;
+  }
+  .hero .sky {
+    height: 200px;
+    width: 100%;
+    right: 0;
+    top: auto;
+    bottom: 0;
+  }
+  .hero:after {
+    background: linear-gradient(#103e42, transparent);
+    inset: auto 0 132px;
+    height: 70px;
+  }
+  .hero p {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .section-title {
+    margin-block: 28px 16px;
+  }
+  .card h3 {
+    font-size: 19px;
+  }
+}
+.hero .sky {
+  mask-image: linear-gradient(to right, transparent, #000 32%);
+}
+@media (max-width: 640px) {
+  .hero .sky {
+    mask-image: none;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes drawer-enter {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes bookmark-pop {
+  45% {
+    transform: scale(1.24) rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: page-enter 260ms ease-out;
+  }
+  dialog[open] .side {
+    animation: drawer-enter 220ms ease-out;
+  }
+  details[open] > a {
+    animation: page-enter 180ms ease-out;
+  }
+  .save[aria-pressed="true"] svg {
+    animation: bookmark-pop 280ms ease-out;
+  }
+  .action,
+  .save,
+  .card,
+  nav a,
+  summary svg,
+  header button,
+  .side button,
+  .back svg,
+  .action svg,
+  details a svg:last-child {
+    transition:
+      transform 180ms ease-out,
+      background-color 160ms,
+      box-shadow 180ms;
+  }
+  :is(.action, button, nav a):not(:disabled):active {
+    transform: scale(0.96);
+    transition-duration: 75ms;
+  }
+  :is(.action, details a):focus-visible .lucide-arrow-right {
+    transform: translateX(3px);
+  }
+  @media (hover: hover) {
+    .card:hover,
+    .action:not(:disabled):hover:not(:active) {
+      transform: translateY(-3px);
+      box-shadow:
+        0 8px 18px #123f401a,
+        inset 0 0 0 1px #19393312;
+    }
+    .save:hover:not(:active) {
+      transform: scale(1.08);
+    }
+    :is(.action, details a):hover .lucide-arrow-right {
+      transform: translateX(3px);
+    }
+    :is(.action, .back):hover .lucide-arrow-left {
+      transform: translateX(-3px);
+    }
+  }
+}

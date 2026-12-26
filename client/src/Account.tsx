@@ -1,12 +1,24 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect, useState } from "react";
 
-const button = "rounded-lg bg-teal-800 px-5 py-2 font-medium text-white hover:bg-teal-900";
+import type { ReactNode } from "react";
+import { SessionContext } from "./hooks/session";
+import { Button } from "./components/ui/button";
 
-export function Account() {
-  const { isLoading, isAuthenticated, error, loginWithRedirect, logout, getAccessTokenSilently, user } = useAuth0();
+export function Account({
+  children,
+}: { children?: (controls: ReactNode) => ReactNode } = {}) {
+  const {
+    isLoading,
+    isAuthenticated,
+    error,
+    loginWithRedirect,
+    logout,
+    getAccessTokenSilently,
+    user,
+  } = useAuth0();
   const [failed, setFailed] = useState(false);
-  const [verified, setVerified] = useState(false);
+  const [subject, setSubject] = useState<string>();
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -18,10 +30,14 @@ export function Account() {
         headers: { Authorization: `Bearer ${token}` },
         signal: controller.signal,
       });
-      if (!response.ok || !user?.sub || (await response.json()).sub !== user.sub) {
+      if (
+        !response.ok ||
+        !user?.sub ||
+        (await response.json()).sub !== user.sub
+      ) {
         throw new Error("Session verification failed");
       }
-      if (!controller.signal.aborted) setVerified(true);
+      if (!controller.signal.aborted) setSubject(user.sub);
     }
     verify().catch(() => {
       if (!controller.signal.aborted) setFailed(true);
@@ -29,18 +45,66 @@ export function Account() {
     return () => controller.abort();
   }, [isAuthenticated, getAccessTokenSilently, user?.sub]);
 
-  if (isLoading) return <p role="status">Checking your session…</p>;
-  return (
-    <div className="space-y-4">
-      {(failed || error) && <p role="alert">We couldn’t verify your session. Try signing in again.</p>}
+  const name = user?.name || user?.email || "learner";
+  const verified =
+    isAuthenticated && subject && subject === user?.sub && !failed && !error;
+  const controls = isLoading ? (
+    <p role="status">Checking your session…</p>
+  ) : (
+    <div className="grid gap-2 text-sm">
+      {(failed || error) && (
+        <p role="alert">
+          We couldn’t verify your session. Try signing in again.
+        </p>
+      )}
       {isAuthenticated ? (
         <>
-          {!failed && !error && <p role="status">{verified ? `Signed in as ${user?.name || user?.email || "learner"}` : "Verifying access…"}</p>}
-          <button className={button} onClick={() => logout({ logoutParams: { returnTo: window.location.origin } }).catch(() => setFailed(true))}>Sign out</button>
+          {!failed && !error && (
+            <p className="break-words" role="status">
+              {verified ? `Signed in as ${name}` : "Verifying access…"}
+            </p>
+          )}
+          <Button
+            variant="ghost"
+            onClick={() =>
+              logout({
+                logoutParams: { returnTo: window.location.origin },
+              }).catch(() => setFailed(true))
+            }
+          >
+            Sign out
+          </Button>
         </>
       ) : (
-        <button className={button} onClick={() => loginWithRedirect().catch(() => setFailed(true))}>Sign in</button>
+        <Button
+          onClick={() =>
+            loginWithRedirect({
+              appState: { returnTo: window.location.pathname },
+            }).catch(() => setFailed(true))
+          }
+        >
+          Sign in
+        </Button>
       )}
     </div>
+  );
+  return (
+    <SessionContext.Provider
+      value={
+        verified
+          ? {
+              subject,
+              name,
+              token: async () => {
+                const token = await getAccessTokenSilently();
+                if (!token) throw new Error("Missing access token");
+                return token;
+              },
+            }
+          : null
+      }
+    >
+      {children ? children(controls) : controls}
+    </SessionContext.Provider>
   );
 }

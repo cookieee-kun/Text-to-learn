@@ -1,26 +1,49 @@
 import { Auth0Provider } from "@auth0/auth0-react";
-import { Account } from "./Account";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter, useNavigate } from "react-router-dom";
+import { Account } from "./Account";
+import { App } from "./App";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fraunces";
 import "./index.css";
 
-const { VITE_AUTH0_DOMAIN: domain, VITE_AUTH0_CLIENT_ID: clientId, VITE_AUTH0_AUDIENCE: audience } = import.meta.env;
+const {
+  VITE_AUTH0_DOMAIN: domain,
+  VITE_AUTH0_CLIENT_ID: clientId,
+  VITE_AUTH0_AUDIENCE: audience,
+} = import.meta.env;
+function Root() {
+  const navigate = useNavigate();
+  if (!domain || !clientId || !audience) {
+    return (
+      <App
+        account={<p role="status">Sign-in requires Auth0 configuration.</p>}
+      />
+    );
+  }
+  return (
+    <Auth0Provider
+      domain={domain}
+      clientId={clientId}
+      authorizationParams={{ audience, redirect_uri: window.location.origin }}
+      onRedirectCallback={(state) => {
+        const path = state?.returnTo;
+        const localPath =
+          typeof path === "string" &&
+          /^\/(courses|explore|bookmarks)(\/|$)/.test(path);
+        navigate(localPath ? path : "/", { replace: true });
+      }}
+    >
+      <Account>{(controls) => <App account={controls} />}</Account>
+    </Auth0Provider>
+  );
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <main className="grid min-h-dvh place-items-center bg-stone-50 px-6 text-center">
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight text-teal-900">Text-to-Learn</h1>
-        <p className="mt-3 text-stone-600">AI-powered course generator</p>
-        <div className="mt-6">
-          {domain && clientId && audience ? (
-            <Auth0Provider domain={domain} clientId={clientId}
-              authorizationParams={{ audience, redirect_uri: window.location.origin }}>
-              <Account />
-            </Auth0Provider>
-          ) : <p role="status">Sign-in requires Auth0 configuration.</p>}
-        </div>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Root />
+    </BrowserRouter>
   </StrictMode>,
 );

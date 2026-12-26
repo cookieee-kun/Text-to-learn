@@ -68,3 +68,11 @@ The API is organized by layer under server/src. The server entry point manages s
 - config holds environment and connection settings. Shared HTTP types and pagination helpers live in types and utils.
 
 See [local cURL examples](server/requests/README.md). Tests live in server/test and compiled JavaScript goes to server/dist.
+
+## Course navigation
+
+Open / to browse four sample courses. Search filters the samples by title and description. Bookmarks in /bookmarks are local to the browser and shared across sign-ins on that device. Sample courses stay separate from account data.
+
+After signing in, /courses reads the paginated library from the API. Open a sample at /explore/python or a personal syllabus at /courses/:id. Appending a lesson ID opens its outline. Each lesson shows objectives, topics and readings. Generation and detailed lesson content belong to later milestones.
+
+Run `npm test -w client` for the React tests. The frontend uses browser history, so the deployment host must serve index.html on direct application routes.
