@@ -1,0 +1,84 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import mongoose from "mongoose";
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
+import { createApp } from "../src/app.ts";
+import { requireUser } from "../src/middlewares/auth.middleware.ts";
+import { connectDatabase } from "../src/config/database.ts";
+import { Course } from "../src/models/course.model.ts";
+import { outline } from "./outline.fixture.mjs";
+
+test("course CRUD, pagination and owner isolation against local MongoDB", async (t) => {
+  await connectDatabase("mongodb://127.0.0.1:27018/text_to_learn_test");
+  const owner = randomUUID();
+  const other = randomUUID();
+  t.after(async () => {
+    try { await Course.deleteMany({ owner: { $in: [owner, other] } }); }
+    finally { await mongoose.disconnect(); }
+  });
+  await Course.init();
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
+  const settings = { domain: "tenant.example.com", audience: "courses" };
+  const token = (sub) => new SignJWT({ sub }).setProtectedHeader({ alg: "RS256" })
+    .setIssuer("https://tenant.example.com/").setAudience(settings.audience)
+    .setExpirationTime("5m").sign(privateKey);
+  const alice = await token(owner);
+  const bob = await token(other);
+  const server = createApp(requireUser(settings, keys)).listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  async function request(status, method, path = "", body, auth = alice) {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/courses${path}`, {
+      method,
+      headers: { "Content-Type": "application/json", ...(auth && { Authorization: "Bearer " + auth }) },
+      body: JSON.stringify(body),
+    });
+    const data = status === 204 ? await response.text() : await response.json();
+    assert.equal(response.status, status, method + " " + path + " " + JSON.stringify(data));
+    return data;
+  }
+
+  await request(401, "GET", "", undefined, null);
+  await request(400, "POST", "", { ...outline(), owner: other });
+  await request(400, "POST", "", outline(7));
+  await request(400, "GET", "/invalid");
+  await request(400, "PATCH", "/invalid", { title: "Edited" });
+  await request(400, "DELETE", "/invalid");
+  await request(400, "GET", "?limit=51");
+  const fixture = outline(6, 5);
+  const saved = await request(201, "POST", "", fixture);
+  const path = "/" + saved._id;
+  assert.equal(saved.owner, undefined);
+  assert.deepEqual(await request(200, "GET", path), saved);
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.modules), (key, value) =>
+    key === "_id" ? undefined : value), fixture.modules);
+  const ids = saved.modules.flatMap(m => [m._id, ...m.lessons.map(l => l._id)]);
+  assert.equal(new Set(ids).size, 36);
+  assert.ok(ids.every(id => /^[a-f0-9]{24}$/.test(id)));
+
+  assert.deepEqual((await request(200, "GET", "", undefined, bob)).items, []);
+  await request(404, "GET", path, undefined, bob);
+  await request(404, "PATCH", path, { title: "Other" }, bob);
+  await request(404, "DELETE", path, undefined, bob);
+  await request(400, "PATCH", path, { owner: other });
+  const updated = await request(200, "PATCH", path, { title: "Edited" });
+  assert.equal(updated.title, "Edited");
+  assert.deepEqual(updated.modules, saved.modules);
+  assert.equal(updated.owner, undefined);
+
+  const newer = await request(201, "POST", "", outline());
+  const first = await request(200, "GET", "?limit=1");
+  assert.equal(first.items[0]._id, newer._id);
+  assert.equal(first.items[0].modules, undefined);
+  assert.equal(first.items[0].owner, undefined);
+  const last = await request(200, "GET", "?limit=1&before=" + first.nextCursor);
+  assert.equal(last.items[0].title, "Edited");
+  assert.equal(last.nextCursor, null);
+  await request(204, "DELETE", path);
+  await request(404, "GET", path);
+  assert.equal(await Course.exists({ "modules.lessons._id": ids[1] }), null);
+  assert.equal((await request(200, "GET", "")).items.length, 1);
+});

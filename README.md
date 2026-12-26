@@ -39,3 +39,32 @@ For a live login, register a Single Page Application and a custom API with RS256
 Copy the example files if needed. Set only public values on the client. No client secret is needed. Restart the dev servers, sign in, check that /api/me returns 200 with your subject, then sign out. The API uses the tenant's published keys to verify the access token. An absent or invalid token returns 401 when configured.
 
 See [Auth0 React setup](https://auth0.com/docs/quickstart/spa/react) and [API setup](https://auth0.com/docs/quickstart/backend/nodejs).
+
+## Courses
+
+Send an Auth0 access token in the Authorization header using the Bearer scheme. The API derives ownership from the verified subject. Another user's course and a missing course both return 404.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| POST | /api/courses | 201 with the saved outline and a Location header |
+| GET | /api/courses | 200 with items and nextCursor, newest IDs first |
+| GET | /api/courses/:id | 200 with the ordered syllabus |
+| PATCH | /api/courses/:id | 200 with the updated course. Accepts title, description or both |
+| DELETE | /api/courses/:id | 204 after removing the course and its embedded outline |
+
+Use application/json for writes. POST takes a title, description and 3–6 ordered modules. Each module has a title and 3–5 lessons. Each lesson has a title and three arrays of nonempty strings named objectives, keyTopics and suggestedReadings. See [the outline fixture](server/test/outline.fixture.mjs) for a complete request generator. MongoDB assigns stable _id values to courses, modules and lessons. Detailed lesson bodies are deferred to Milestone 7.
+
+List responses omit modules. The default page size is 20. Pass limit=1 through 50 and use the returned nextCursor as before on the following request. A null cursor marks the final page.
+
+Run `npm run test:courses` with the local Compose database running. The test uses temporary signing keys and users in text_to_learn_test, cleans up its own records and leaves the development database running.
+
+## Backend structure
+
+The API is organized by layer under server/src. The server entry point manages startup and shutdown. The app mounts the API router, which applies authentication to protected endpoints.
+
+- routes and controllers handle HTTP dispatch and responses.
+- middlewares and validators handle authentication, errors and input checks.
+- services coordinate operations. The dao folder contains owner-scoped MongoDB queries using schemas from models.
+- config holds environment and connection settings. Shared HTTP types and pagination helpers live in types and utils.
+
+See [local cURL examples](server/requests/README.md). Tests live in server/test and compiled JavaScript goes to server/dist.

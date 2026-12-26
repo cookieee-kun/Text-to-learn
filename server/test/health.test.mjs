@@ -23,7 +23,7 @@ test("readiness fails when MongoDB is disconnected", async (t) => {
 });
 
 test("invalid API port and non-MongoDB URI fail validation", async () => {
-  const { environment } = await import("../src/config.ts");
+  const { environment } = await import("../src/config/env.ts");
   assert.equal(environment.safeParse({ PORT: "65536" }).success, false);
   assert.equal(environment.safeParse({ MONGODB_URI: "http://localhost" }).success, false);
 });

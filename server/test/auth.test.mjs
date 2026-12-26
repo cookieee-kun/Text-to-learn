@@ -3,8 +3,8 @@ import { once } from "node:events";
 import test from "node:test";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createApp } from "../src/app.ts";
-import { requireUser } from "../src/auth.ts";
-import { readAuthSettings } from "../src/config.ts";
+import { requireUser } from "../src/middlewares/auth.middleware.ts";
+import { readAuthSettings } from "../src/config/env.ts";
 
 test("missing auth configuration fails closed", async (t) => {
   assert.throws(() => readAuthSettings({ NODE_ENV: "production" }));

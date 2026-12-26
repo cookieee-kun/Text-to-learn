@@ -1,8 +1,8 @@
-import { requireUser } from "./auth.js";
+import { requireUser } from "./middlewares/auth.middleware.js";
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
-import { environment, readAuthSettings } from "./config.js";
-import { connectDatabase } from "./database.js";
+import { environment, readAuthSettings } from "./config/env.js";
+import { connectDatabase } from "./config/database.js";
 
 const config = environment.parse(process.env);
 const app = createApp(requireUser(readAuthSettings(process.env)));
