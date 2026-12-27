@@ -1,7 +1,9 @@
 import express from "express";
 import * as controller from "../controllers/course.controller.js";
 import { handleError } from "../middlewares/courseError.middleware.js";
-import { courseId } from "../validators/course.schema.js";
+import { validate } from "../middlewares/validation.middleware.js";
+import { courseOutline, courseChanges } from "../validators/outline.schema.js";
+import { courseId, pagination } from "../validators/course.schema.js";
 
 export const courses = express.Router();
 
@@ -18,6 +20,20 @@ courses.param("id", (_req, res, next, value) => {
   next();
 });
 
-courses.route("/").get(controller.list).post(controller.create);
-courses.route("/:id").get(controller.read).patch(controller.update).delete(controller.remove);
+courses.get(
+  "/",
+  validate(pagination, "query"),
+  controller.list,
+);
+courses.post(
+  "/",
+  validate(courseOutline),
+  controller.create,
+);
+
+courses
+  .route("/:id")
+  .get(controller.read)
+  .patch(validate(courseChanges), controller.update)
+  .delete(controller.remove);
 courses.use(handleError);
