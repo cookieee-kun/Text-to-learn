@@ -1,4 +1,4 @@
-import type { Session } from "../hooks/session";
+import type { Session } from "../context/SessionContext";
 import type { Course, CoursePage } from "../types/course";
 
 async function request<T>(

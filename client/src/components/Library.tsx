@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { samples } from "../data/samples";
 import { useCourses } from "../hooks/useCourses";
-import { useSession } from "../hooks/session";
+import { useSession } from "../hooks/useSession";
 import { Button } from "./ui/button";
 import { Cover, NightSky } from "./Artwork";
 import type { Summary } from "../types/course";

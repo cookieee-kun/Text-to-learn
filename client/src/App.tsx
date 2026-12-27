@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Compass, LibraryBig, Bookmark, Menu, X } from "lucide-react";
 import { Explore, Library, Notice } from "./components/Library";
 import { Personal, Syllabus } from "./pages/Syllabus";
-import { useSession } from "./hooks/session";
+import { useSession } from "./hooks/useSession";
 import { samples } from "./data/samples";
 
 function Brand() {

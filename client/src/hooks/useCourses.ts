@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useSession } from "./session";
-import { getCourse, getLibrary } from "../services/courses";
+import { useSession } from "./useSession";
+import { getCourse, getLibrary } from "../utils/courses";
 import type { Course, Summary } from "../types/course";
 
 export function useCourses(id?: string) {

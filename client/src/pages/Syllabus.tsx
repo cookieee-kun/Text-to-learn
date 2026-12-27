@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, BookOpen } from "lucide-react";
 import { samples } from "../data/samples";
 import type { Course } from "../types/course";
 import { useCourses } from "../hooks/useCourses";
-import { useSession } from "../hooks/session";
+import { useSession } from "../hooks/useSession";
 import { Notice } from "../components/Library";
 import { Button } from "../components/ui/button";
 

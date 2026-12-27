@@ -2,7 +2,7 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useEffect, useState } from "react";
 
 import type { ReactNode } from "react";
-import { SessionContext } from "./hooks/session";
+import { SessionContext } from "./context/SessionContext";
 import { Button } from "./components/ui/button";
 
 export function Account({

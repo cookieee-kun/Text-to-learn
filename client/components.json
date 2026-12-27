@@ -7,8 +7,8 @@
   "aliases": {
     "components": "@/components",
     "ui": "@/components/ui",
-    "lib": "@/lib",
+    "lib": "@/utils",
     "hooks": "@/hooks",
-    "utils": "@/lib/utils"
+    "utils": "@/utils/cn"
   }
 }
