@@ -3,7 +3,7 @@ import test from "node:test";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import mongoose from "mongoose";
-import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
+import { decodeJwt, exportJWK, generateKeyPair, SignJWT } from "jose";
 import { createApp } from "../src/app.ts";
 import { requireUser } from "../src/middlewares/auth.middleware.ts";
 import { connectDatabase } from "../src/config/database.ts";
@@ -20,14 +20,14 @@ test("course CRUD, pagination and owner isolation against local MongoDB", async 
   });
   await Course.init();
   const { publicKey, privateKey } = await generateKeyPair("RS256");
-  const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
+  const keys = await exportJWK(publicKey);
   const settings = { domain: "tenant.example.com", audience: "courses" };
   const token = (sub) => new SignJWT({ sub }).setProtectedHeader({ alg: "RS256" })
     .setIssuer("https://tenant.example.com/").setAudience(settings.audience)
     .setExpirationTime("5m").sign(privateKey);
   const alice = await token(owner);
   const bob = await token(other);
-  const server = createApp(requireUser(settings, keys)).listen(0, "127.0.0.1");
+  const server = createApp(requireUser(settings, keys, async (_, token) => ({sub:decodeJwt(token).sub}))).listen(0, "127.0.0.1");
   t.after(() => server.close());
   await once(server, "listening");
   async function request(status, method, path = "", body, auth = alice) {

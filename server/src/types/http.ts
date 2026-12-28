@@ -8,5 +8,14 @@ export type AuthenticatedHandler<
   unknown,
   unknown,
   Request["query"],
-  { subject: string; validated: Validated }
+  { validated: Validated }
 >;
+
+import type { UserProfile } from "../services/auth0.service.js";
+declare global {
+  namespace Express {
+    interface Request {
+      user?: UserProfile;
+    }
+  }
+}

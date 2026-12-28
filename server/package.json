@@ -11,12 +11,13 @@
   },
   "dependencies": {
     "express": "^5",
-    "jose": "^6.3.1",
+    "express-oauth2-jwt-bearer": "^1.11.0",
     "mongoose": "^9.13.6",
     "zod": "^4"
   },
   "devDependencies": {
     "@types/express": "^5",
+    "jose": "^6.3.1",
     "tsx": "^4"
   }
 }

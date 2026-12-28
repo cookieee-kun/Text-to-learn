@@ -26,7 +26,7 @@ function Root() {
     <Auth0Provider
       domain={domain}
       clientId={clientId}
-      authorizationParams={{ audience, redirect_uri: window.location.origin }}
+      authorizationParams={{ audience, scope: "openid profile email", redirect_uri: window.location.origin }}
       onRedirectCallback={(state) => {
         const path = state?.returnTo;
         const localPath =

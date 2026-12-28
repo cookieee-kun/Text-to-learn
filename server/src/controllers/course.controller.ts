@@ -15,17 +15,17 @@ function missing(res: Response) {
 
 export const create: Handler<object, CourseOutline> = async (req, res) => {
   const outline: CourseOutline = res.locals.validated;
-  const course = await coursesFor(res.locals.subject).create(outline);
+  const course = await coursesFor(req.user!.sub).create(outline);
   res.location(`/api/courses/${course._id}`).status(201).json(course);
 };
 
 export const list: Handler<object, CoursePage> = async (req, res) => {
   const page: CoursePage = res.locals.validated;
-  res.json(await coursesFor(res.locals.subject).list(page));
+  res.json(await coursesFor(req.user!.sub).list(page));
 };
 
 export const read: CourseHandler = async (req, res) => {
-  const course = await coursesFor(res.locals.subject).find(req.params.id);
+  const course = await coursesFor(req.user!.sub).find(req.params.id);
   if (!course) return missing(res);
   res.json(course);
 };
@@ -35,13 +35,13 @@ export const update: Handler<{ id: string }, CourseChanges> = async (
   res,
 ) => {
   const changes: CourseChanges = res.locals.validated;
-  const course = await coursesFor(res.locals.subject).update(req.params.id, changes);
+  const course = await coursesFor(req.user!.sub).update(req.params.id, changes);
   if (!course) return missing(res);
   res.json(course);
 };
 
 export const remove: CourseHandler = async (req, res) => {
-  const deleted = await coursesFor(res.locals.subject).remove(req.params.id);
+  const deleted = await coursesFor(req.user!.sub).remove(req.params.id);
   if (!deleted) return missing(res);
   res.sendStatus(204);
 };

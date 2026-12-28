@@ -8,9 +8,11 @@ export const health: RequestHandler = (_req, res) => {
 
 export const readiness: RequestHandler = async (_req, res) => {
   const ready = await databaseReady();
-  res.status(ready ? 200 : 503).json({ status: ready ? "ready" : "unavailable" });
+  res
+    .status(ready ? 200 : 503)
+    .json({ status: ready ? "ready" : "unavailable" });
 };
 
-export const currentUser: AuthenticatedHandler = (_req, res) => {
-  res.set("Cache-Control", "no-store").json({ sub: res.locals.subject });
+export const currentUser: AuthenticatedHandler = (req, res) => {
+  res.set("Cache-Control", "no-store").json(req.user);
 };
