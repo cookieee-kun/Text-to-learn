@@ -1,3 +1,4 @@
+import { LessonRenderer } from "../components/LessonRenderer";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronDown, BookOpen } from "lucide-react";
 import { samples } from "../data/samples";
@@ -68,6 +69,7 @@ export function Syllabus({
               </ul>
             </section>
           ))}
+          {!!lesson.content?.length && <LessonRenderer key={lesson._id} content={lesson.content} />}
           <div className="flex justify-between flex-wrap gap-3 mt-8">
             {prev && (
               <Button asChild variant="ghost">

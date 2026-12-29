@@ -1,3 +1,4 @@
+import { firstLessons } from "./content";
 import type { Course } from "../types/course";
 
 function sample(
@@ -17,6 +18,22 @@ function sample(
         _id: `${i + 1}-${j + 1}`,
         title: lesson,
         objectives: [goal],
+        content:
+          i === 0 && j === 0
+            ? firstLessons[_id]
+            : [
+                { type: "heading", text: "Practice" },
+                {
+                  type: "paragraph",
+                  text:
+                    goal +
+                    " Use " +
+                    reading +
+                    " to find an example of " +
+                    keywords.split(", ")[0] +
+                    ". Explain it in your own words.",
+                },
+              ],
         keyTopics: keywords.split(", "),
         suggestedReadings: [reading],
       })),
