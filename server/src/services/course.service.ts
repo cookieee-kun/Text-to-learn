@@ -8,6 +8,7 @@ export function coursesFor(owner: string) {
   return {
     create: repository.create,
     find: repository.find,
+    forLesson: repository.forLesson,
     update: repository.update,
     remove: repository.remove,
 

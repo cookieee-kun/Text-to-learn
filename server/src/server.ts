@@ -2,14 +2,18 @@ import { requireUser } from "./middlewares/auth.middleware.js";
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { environment, readAuthSettings } from "./config/env.js";
-import { connectDatabase } from "./config/database.js";
+import { connectDatabase, LegacyCourseError } from "./config/database.js";
 
 const config = environment.parse(process.env);
 const app = createApp(requireUser(readAuthSettings(process.env)));
 try {
   await connectDatabase(config.MONGODB_URI);
-} catch {
-  console.error("MongoDB connection failed. Check MONGODB_URI and database availability.");
+} catch (error) {
+  console.error(
+    error instanceof LegacyCourseError
+      ? error.message
+      : "MongoDB connection failed. Check MONGODB_URI and database availability.",
+  );
   process.exit(1);
 }
 

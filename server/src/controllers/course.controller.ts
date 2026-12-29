@@ -45,3 +45,9 @@ export const remove: CourseHandler = async (req, res) => {
   if (!deleted) return missing(res);
   res.sendStatus(204);
 };
+
+export const forLesson: CourseHandler = async (req, res) => {
+  const course = await coursesFor(req.user!.sub).forLesson(req.params.id);
+  if (!course) return missing(res);
+  res.json(course);
+};

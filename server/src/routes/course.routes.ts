@@ -21,18 +21,18 @@ courses.param("id", (_req, res, next, value) => {
 });
 
 courses.get(
-  "/",
+  ["/courses", "/user-courses"],
   validate(pagination, "query"),
   controller.list,
 );
 courses.post(
-  "/",
+  ["/courses", "/save-course"],
   validate(courseOutline),
   controller.create,
 );
-
+courses.get("/courses/lesson/:id", controller.forLesson);
 courses
-  .route("/:id")
+  .route("/courses/:id")
   .get(controller.read)
   .patch(validate(courseChanges), controller.update)
   .delete(controller.remove);
