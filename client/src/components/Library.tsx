@@ -1,3 +1,5 @@
+import { LoadingSpinner } from "./LoadingSpinner";
+import { ErrorMessage } from "./ErrorMessage";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -22,16 +24,13 @@ export function Notice({
   message: string;
   retry?: () => void;
 }) {
+  if (retry) return <ErrorMessage message={message} retry={retry} />;
   return (
     <div className="py-14 text-center space-y-4">
-      <p role={retry ? "alert" : "status"}>{message}</p>
-      {retry ? (
-        <Button onClick={retry}>Try again</Button>
-      ) : (
-        <Button asChild>
-          <Link to="/">Explore courses</Link>
-        </Button>
-      )}
+      <p role="status">{message}</p>
+      <Button asChild>
+        <Link to="/">Explore courses</Link>
+      </Button>
     </div>
   );
 }
@@ -50,9 +49,7 @@ export function Cards({
         const sample = samples.find((c) => c._id === item._id);
         return (
           <article key={item._id} className="card">
-            <Link
-              to={personal ? "/courses/" + item._id : "/explore/" + item._id}
-            >
+            <Link to={"/course/" + item._id}>
               <Cover id={personal ? "design" : item._id} />
               <div className="p-5">
                 <h3 className="flex justify-between gap-2 font-bold text-lg">
@@ -106,7 +103,11 @@ export function Explore({
   return (
     <>
       <div className="heading">
-        <h1>{bookmarks ? "Bookmarks" : "Explore courses"}</h1>
+        {bookmarks ? (
+          <h1>Bookmarks</h1>
+        ) : (
+          <h2 className="font-bold text-xl">Explore samples</h2>
+        )}
         <label className="search">
           <Search size={18} />
           <input
@@ -126,7 +127,7 @@ export function Explore({
             <h2>{hero.title}</h2>
             <p>{hero.description}</p>
             <Button variant="light" asChild>
-              <Link to="/explore/astronomy">
+              <Link to="/course/astronomy">
                 View syllabus <ArrowRight size={17} />
               </Link>
             </Button>
@@ -157,19 +158,23 @@ export function Explore({
     </>
   );
 }
-export function Library() {
+export function Library({ embedded = false }: { embedded?: boolean } = {}) {
   const session = useSession();
   const { items, loading, error, refresh, more, next } = useCourses();
   return (
     <>
-      <h1>My courses</h1>
+      {embedded ? (
+        <h2 className="section-title">My courses</h2>
+      ) : (
+        <h1>My courses</h1>
+      )}
       {!session ? (
         <Notice message="Sign in to view your personal courses." />
       ) : (
-        <div className="mt-8 space-y-6">
+        <div className="mt-8 mb-8 space-y-6">
           <Cards items={items} personal saved={[]} toggle={() => {}} />
           {loading ? (
-            <p role="status">Loading courses…</p>
+            <LoadingSpinner message="Loading courses…" />
           ) : error ? (
             <Notice message={error} retry={refresh} />
           ) : next ? (

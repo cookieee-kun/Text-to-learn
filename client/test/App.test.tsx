@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
-import { App } from "../src/App";
+import { AppRoutes as App } from "../src/routes";
 import { SessionContext, type Session } from "../src/context/SessionContext";
 import { samples } from "../src/data/samples";
 
@@ -78,12 +78,51 @@ test("library opens an authenticated syllabus", async () => {
   const request = vi
     .fn()
     .mockResolvedValueOnce(
-      Response.json({ items: [samples[1]], nextCursor: null }),
+      Response.json({
+        items: [{ ...samples[1], _id: "private" }],
+        nextCursor: null,
+      }),
     )
-    .mockResolvedValueOnce(Response.json(samples[1]));
+    .mockResolvedValueOnce(Response.json({ ...samples[1], _id: "private" }));
   vi.stubGlobal("fetch", request);
   start("/courses", session);
   fireEvent.click(await screen.findByText("Python fundamentals"));
   await screen.findByText("First programs");
-  expect(request.mock.calls[1]?.[0]).toBe("/api/courses/python");
+  expect(request.mock.calls[1]?.[0]).toBe("/api/courses/private");
+});
+
+test("indexed route crosses modules and handles invalid lesson indices", () => {
+  start("/courses/python/module/0/lesson/2");
+  fireEvent.click(screen.getByText("Next lesson"));
+  expect(screen.getByText("Decisions")).toBeTruthy();
+  cleanup();
+  start("/courses/python/module/0/lesson/99");
+  expect(screen.getByText("Lesson unavailable.")).toBeTruthy();
+});
+test("personal lesson deep links resolve through the protected lesson endpoint", async () => {
+  const request = vi.fn().mockResolvedValue(Response.json(samples[1]));
+  vi.stubGlobal("fetch", request);
+  start("/lesson/1-1", session);
+  await screen.findByText("Give a value a name");
+  expect(request.mock.calls[0]?.[0]).toBe("/api/courses/lesson/1-1");
+});
+test("sample page saves sample content without supplying an owner", async () => {
+  const saved = { ...samples[1], _id: "saved" };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
+    .mockResolvedValueOnce(Response.json(saved))
+    .mockResolvedValueOnce(Response.json(saved));
+  vi.stubGlobal("fetch", request);
+  start("/", session);
+  await screen.findByText(/Your library is empty/);
+  fireEvent.click(screen.getByText("Python fundamentals"));
+  fireEvent.click(screen.getByText("Save sample"));
+  await screen.findByText("Course syllabus");
+  expect(request.mock.calls[1]?.[0]).toBe("/api/save-course");
+  const payload = JSON.parse(request.mock.calls[1]?.[1].body);
+  expect(payload.creator).toBeUndefined();
+  expect(payload.modules[0].lessons[0].content).toEqual(
+    saved.modules?.[0]?.lessons[0]?.content,
+  );
 });

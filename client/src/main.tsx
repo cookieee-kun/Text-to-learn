@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useNavigate } from "react-router-dom";
 import { Account } from "./Account";
-import { App } from "./App";
+import { AppRoutes as App } from "./routes";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/fraunces";
 import "./index.css";
@@ -13,6 +13,8 @@ const {
   VITE_AUTH0_CLIENT_ID: clientId,
   VITE_AUTH0_AUDIENCE: audience,
 } = import.meta.env;
+
+
 function Root() {
   const navigate = useNavigate();
   if (!domain || !clientId || !audience) {
@@ -26,12 +28,16 @@ function Root() {
     <Auth0Provider
       domain={domain}
       clientId={clientId}
-      authorizationParams={{ audience, scope: "openid profile email", redirect_uri: window.location.origin }}
+      authorizationParams={{
+        audience,
+        scope: "openid profile email",
+        redirect_uri: window.location.origin,
+      }}
       onRedirectCallback={(state) => {
         const path = state?.returnTo;
         const localPath =
           typeof path === "string" &&
-          /^\/(courses|explore|bookmarks)(\/|$)/.test(path);
+          /^\/(course|courses|lesson|explore|bookmarks)(\/|$)/.test(path);
         navigate(localPath ? path : "/", { replace: true });
       }}
     >

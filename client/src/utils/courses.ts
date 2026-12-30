@@ -19,8 +19,17 @@ async function request<T>(
     );
   return res.json();
 }
-export function getCourse(session: Session, id: string, signal: AbortSignal) {
-  return request<Course>(session, "/" + encodeURIComponent(id), signal);
+export function getCourse(
+  session: Session,
+  id: string,
+  signal: AbortSignal,
+  byLesson = false,
+) {
+  return request<Course>(
+    session,
+    (byLesson ? "/lesson/" : "/") + encodeURIComponent(id),
+    signal,
+  );
 }
 export function getLibrary(
   session: Session,
@@ -32,4 +41,37 @@ export function getLibrary(
     cursor ? "?before=" + encodeURIComponent(cursor) : "",
     signal,
   );
+}
+
+export async function saveSample(
+  session: Session,
+  course: Course,
+): Promise<Course> {
+  const token = await session.token();
+  const response = await fetch("/api/save-course", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      title: course.title,
+      description: course.description,
+      tags: [course._id],
+      modules: course.modules.map(({ title, lessons }) => ({
+        title,
+        lessons: lessons.map(
+          ({ title, content, objectives, keyTopics, suggestedReadings }) => ({
+            title,
+            content,
+            objectives,
+            keyTopics,
+            suggestedReadings,
+          }),
+        ),
+      })),
+    }),
+  });
+  if (!response.ok) throw new Error("Save failed");
+  return response.json();
 }

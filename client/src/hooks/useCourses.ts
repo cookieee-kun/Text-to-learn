@@ -3,7 +3,7 @@ import { useSession } from "./useSession";
 import { getCourse, getLibrary } from "../utils/courses";
 import type { Course, Summary } from "../types/course";
 
-export function useCourses(id?: string) {
+export function useCourses(id?: string, byLesson = false) {
   const session = useSession();
   const [data, setData] = useState<{
     items: Summary[];
@@ -23,7 +23,7 @@ export function useCourses(id?: string) {
     async function load() {
       if (!session) return;
       if (id) {
-        const course = await getCourse(session, id, signal);
+        const course = await getCourse(session, id, signal, byLesson);
         if (!signal.aborted) setData({ items: [], course });
       } else {
         const page = await getLibrary(session, cursor, signal);
@@ -47,7 +47,7 @@ export function useCourses(id?: string) {
         if (!signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [session, id, cursor, retry]);
+  }, [session, id, byLesson, cursor, retry]);
   return {
     ...data,
     loading,

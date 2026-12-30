@@ -36,7 +36,7 @@ For a live login, register a Single Page Application and a custom API with RS256
 | SPA client ID | VITE_AUTH0_CLIENT_ID | Leave out |
 | API identifier | VITE_AUTH0_AUDIENCE | AUTH0_AUDIENCE |
 
-Copy the example files if needed. Set only public values on the client. No client secret is needed. Restart the dev servers, sign in, check that /api/me returns 200 with your subject, then sign out. The API uses the tenant's published keys to verify the access token. An absent or invalid token returns 401 when configured.
+Copy the example files if needed. Set only public values on the client. No client secret is needed. Restart the dev servers, sign in, check that /api/me returns 200 with your subject, then sign out. Auth0’s Express middleware checks the access token. A server-side /userinfo lookup must return the same subject before req.user is populated. Name and email are included when available. An absent or invalid token returns 401 when configured.
 
 See [Auth0 React setup](https://auth0.com/docs/quickstart/spa/react) and [API setup](https://auth0.com/docs/quickstart/backend/nodejs).
 
@@ -50,9 +50,11 @@ Send an Auth0 access token in the Authorization header using the Bearer scheme. 
 | GET | /api/courses | 200 with items and nextCursor, newest IDs first |
 | GET | /api/courses/:id | 200 with the ordered syllabus |
 | PATCH | /api/courses/:id | 200 with the updated course. Accepts title, description or both |
-| DELETE | /api/courses/:id | 204 after removing the course and its embedded outline |
+| DELETE | /api/courses/:id | 204 after removing the course and its referenced modules and lessons |
 
-Use application/json for writes. POST takes a title, description and 3–6 ordered modules. Each module has a title and 3–5 lessons. Each lesson has a title and three arrays of nonempty strings named objectives, keyTopics and suggestedReadings. See [the outline fixture](server/test/outline.fixture.mjs) for a complete request generator. MongoDB assigns stable _id values to courses, modules and lessons. Detailed lesson bodies are deferred to Milestone 7.
+Use application/json for writes. POST takes a title, description and 3–6 ordered modules. Each module has a title and 3–5 lessons. Each lesson has a title and three arrays of nonempty strings named objectives, keyTopics and suggestedReadings. See [the outline fixture](server/test/outline.fixture.mjs) for a complete request generator. MongoDB assigns stable _id values to courses, modules and lessons. Courses store creator, tags and ordered Module references. Each Module points back to its course and holds ordered Lesson references. Each Lesson stores a module reference, content blocks and isEnriched. POST also accepts tags and lesson content. The PDF endpoints POST /api/save-course and GET /api/user-courses share the course handlers. GET /api/courses/lesson/:id resolves an authorized parent syllabus.
+
+The local standalone database uses multiple writes with cleanup on creation errors. Interrupting a write or deletion can leave orphaned children. Databases containing legacy embedded courses must be migrated before startup. The API detects those records and leaves them intact.
 
 List responses omit modules. The default page size is 20. Pass limit=1 through 50 and use the returned nextCursor as before on the following request. A null cursor marks the final page.
 
@@ -71,8 +73,12 @@ See [local cURL examples](server/requests/README.md). Tests live in server/test 
 
 ## Course navigation
 
-Open / to browse four sample courses. Search filters the samples by title and description. Bookmarks in /bookmarks are local to the browser and shared across sign-ins on that device. Sample courses stay separate from account data.
+Open / to browse sample courses. Signed-in learners can save a copy from a sample syllabus. Bookmarks under /bookmarks are local to the browser.
 
-After signing in, /courses reads the paginated library from the API. Open a sample at /explore/python or a personal syllabus at /courses/:id. Appending a lesson ID opens its outline. Each lesson shows objectives, topics and readings. Generation and detailed lesson content belong to later milestones.
+- /login and /signup redirect to Auth0.
+- /courses lists the signed-in learner’s courses. /course/:id displays a syllabus.
+- /courses/:courseId/module/:moduleIndex/lesson/:lessonIndex opens a lesson using zero-based indices. Try /courses/python/module/0/lesson/0 for all five block types.
+- /lesson/:id accepts a stored lesson ID. Older /explore and /courses links still work.
+- Video blocks currently link to YouTube search. API-driven embeds belong to Milestone 9.
 
-Run `npm test -w client` for the React tests. The frontend uses browser history, so the deployment host must serve index.html on direct application routes.
+Run `npm test -w client` for React tests. Deployment must serve index.html for browser routes.

@@ -1,4 +1,5 @@
 import { LessonRenderer } from "../components/LessonRenderer";
+import { SaveSample } from "../components/SaveSample";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronDown, BookOpen } from "lucide-react";
 import { samples } from "../data/samples";
@@ -8,36 +9,66 @@ import { useSession } from "../hooks/useSession";
 import { Notice } from "../components/Library";
 import { Button } from "../components/ui/button";
 
-export function Personal() {
-  const { id } = useParams();
+import { LoadingSpinner } from "../components/LoadingSpinner";
+import { useOutletContext } from "react-router-dom";
+import type { Bookmarks } from "./Home";
+
+export function CoursePage({ byLesson = false }: { byLesson?: boolean }) {
+  const { id, courseId } = useParams();
+  const bookmarks = useOutletContext<Bookmarks>();
+  const sample = !byLesson && samples.find((c) => c._id === (courseId ?? id));
+  return sample ? (
+    <Syllabus {...bookmarks} />
+  ) : (
+    <Personal byLesson={byLesson} />
+  );
+}
+function Personal({ byLesson }: { byLesson: boolean }) {
+  const { id, courseId } = useParams();
   const session = useSession();
-  const { course, error, refresh } = useCourses(id);
+  const { course, error, refresh } = useCourses(courseId ?? id, byLesson);
   if (!session) return <Notice message="Sign in to access this course." />;
   if (error) return <Notice message={error} retry={refresh} />;
   return course ? (
-    <Syllabus course={course} />
+    <Syllabus course={course} direct={byLesson ? id : undefined} />
   ) : (
-    <p role="status">Loading syllabus…</p>
+    <LoadingSpinner message="Loading syllabus…" />
   );
 }
 
-export function Syllabus({
+function Syllabus({
   course,
   saved,
   toggle,
+  direct,
 }: {
   course?: Course;
   saved?: string[];
   toggle?: (id: string) => void;
+  direct?: string;
 }) {
-  const { id, lessonId } = useParams();
-  const current = course ?? samples.find((s) => s._id === id);
+  const { id, courseId, lessonId, moduleIndex, lessonIndex } = useParams();
+  const current = course ?? samples.find((s) => s._id === (courseId ?? id));
   if (!current) return <Notice message="Course unavailable." />;
-  const base = (course ? "/courses/" : "/explore/") + current._id;
-  const lessons = current.modules.flatMap((m) => m.lessons);
-  const index = lessons.findIndex((l) => l._id === lessonId);
+  const base = "/course/" + current._id;
+  const entries = current.modules.flatMap((m, i) =>
+    m.lessons.map((lesson, j) => ({
+      lesson,
+      path: `/courses/${current._id}/module/${i}/lesson/${j}`,
+    })),
+  );
+  const lessons = entries.map((e) => e.lesson);
+  const url = (id: string) =>
+    entries.find((e) => e.lesson._id === id)?.path ?? base;
+  const index = entries.findIndex(({ lesson, path }) =>
+    moduleIndex !== undefined
+      ? path ===
+        `/courses/${current._id}/module/${moduleIndex}/lesson/${lessonIndex}`
+      : lesson._id === (direct ?? lessonId),
+  );
   const lesson = lessons[index];
-  if (lessonId && !lesson) return <Notice message="Lesson unavailable." />;
+  if ((direct || lessonId || moduleIndex !== undefined) && !lesson)
+    return <Notice message="Lesson unavailable." />;
   const prev = lessons[index - 1],
     next = lessons[index + 1];
   return (
@@ -56,6 +87,7 @@ export function Syllabus({
       <h1>{lesson?.title ?? current.title}</h1>
       {lesson ? (
         <>
+
           {[
             ["Learning objectives", lesson.objectives],
             ["Key topics", lesson.keyTopics],
@@ -73,13 +105,13 @@ export function Syllabus({
           <div className="flex justify-between flex-wrap gap-3 mt-8">
             {prev && (
               <Button asChild variant="ghost">
-                <Link to={base + "/" + prev._id}>
+                <Link to={url(prev._id)}>
                   <ArrowLeft size={16} /> Previous
                 </Link>
               </Button>
             )}
             <Button asChild>
-              <Link to={next ? base + "/" + next._id : base}>
+              <Link to={next ? url(next._id) : base}>
                 {next ? "Next lesson" : "Back to syllabus"}
                 <ArrowRight size={16} />
               </Link>
@@ -91,10 +123,11 @@ export function Syllabus({
           <p className="mt-4 text-stone-600">{current.description}</p>
           <div className="my-6 flex gap-5 items-center flex-wrap">
             <Button asChild>
-              <Link to={base + "/" + lessons[0]?._id}>
+              <Link to={entries[0]?.path ?? base}>
                 First lesson <ArrowRight size={16} />
               </Link>
             </Button>
+            {!course && <SaveSample course={current} />}
             {toggle && (
               <Button
                 variant="ghost"
@@ -114,7 +147,7 @@ export function Syllabus({
                 <ChevronDown size={18} />
               </summary>
               {m.lessons.map((l) => (
-                <Link key={l._id} to={base + "/" + l._id}>
+                <Link key={l._id} to={url(l._id)}>
                   <BookOpen size={17} />
                   {l.title}
                   <ArrowRight size={16} />
