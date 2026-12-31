@@ -8,9 +8,9 @@ const styles = cva(
   {
     variants: {
       variant: {
-        default: "bg-[#126356] text-white hover:bg-[#0b4b41]",
+        default: "bg-accent text-on-action hover:bg-action-hover",
         light: "bg-[#ffdf99] text-[#183c37] hover:bg-[#ffecc1]",
-        ghost: "hover:bg-black/5",
+        ghost: "hover:bg-hovered",
       },
     },
     defaultVariants: { variant: "default" },

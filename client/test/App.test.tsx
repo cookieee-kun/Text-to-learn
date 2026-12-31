@@ -191,3 +191,19 @@ test("missing Gemini configuration leaves topic available for retry", async () =
   await screen.findByText(/Gemini is not configured/);
   expect(screen.getByDisplayValue("Optics")).toBeTruthy();
 });
+
+test("dark mode persists across navigation and can be switched back", () => {
+  start();
+  const toggle = () => screen.getByRole("button", { name: "Dark mode" });
+  try {
+    fireEvent.click(toggle());
+    expect(localStorage.getItem("ttl:theme")).toBe("dark");
+    fireEvent.click(screen.getByText("View syllabus"));
+    expect(toggle().getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(toggle());
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(localStorage.getItem("ttl:theme")).toBe("light");
+  } finally {
+    delete document.documentElement.dataset.theme;
+  }
+});

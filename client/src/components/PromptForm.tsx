@@ -25,7 +25,7 @@ export function PromptForm() {
   useEffect(() => () => current.current?.abort(), []);
   return (
     <form
-      className="mb-7 rounded-2xl border border-stone-200 bg-white p-5"
+      className="mb-7 rounded-2xl border border-line bg-surface p-5"
       onSubmit={async (e) => {
         e.preventDefault();
         if (current.current) return;
@@ -75,7 +75,7 @@ export function PromptForm() {
       <div className="flex flex-wrap mt-3 gap-3">
         <input
           id="topic"
-          className="flex-1 min-w-0 basis-64 rounded-xl border border-stone-300 p-3"
+          className="flex-1 min-w-0 basis-64 rounded-xl border border-field p-3"
           value={topic}
           maxLength={500}
           placeholder="Try Python for data analysis"
@@ -94,7 +94,7 @@ export function PromptForm() {
       {busy ? (
         <LoadingSpinner message="Building and saving your syllabus…" />
       ) : (
-        <p className="mt-2 text-sm text-stone-600">
+        <p className="mt-2 text-sm text-muted">
           Gemini builds your syllabus first. Open a lesson to generate its
           content.
         </p>

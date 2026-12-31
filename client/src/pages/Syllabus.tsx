@@ -106,7 +106,7 @@ function Syllabus({
         </>
       ) : (
         <>
-          <p className="mt-4 text-stone-600">{current.description}</p>
+          <p className="mt-4 text-muted">{current.description}</p>
           <div className="my-6 flex gap-5 items-center flex-wrap">
             <Button asChild>
               <Link to={entries[0]?.path ?? base}>

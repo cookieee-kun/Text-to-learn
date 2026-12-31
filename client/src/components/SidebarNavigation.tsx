@@ -6,7 +6,7 @@ function Brand() {
     <Link to="/" className="brand">
       <svg aria-hidden="true" viewBox="0 0 36 36" width="34">
         <path
-          fill="#126356"
+          fill="var(--color-accent)"
           d="M1 7Q9 6 17 13V33Q10 27 1 27ZM35 7Q27 6 19 13V33Q26 27 35 27Z"
         />
         <path fill="#df9333" d="M18 0 20 5 25 7 20 9 18 14 16 9 11 7 16 5Z" />
@@ -61,7 +61,7 @@ export function SidebarNavigation({
           {count > 0 && <span className="ml-auto">{count}</span>}
         </NavLink>
       </nav>
-      <div className="mt-auto border-t border-black/10 pt-5">{account}</div>
+      <div className="mt-auto border-t border-line pt-5">{account}</div>
     </>
   );
   return (

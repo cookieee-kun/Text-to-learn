@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./components/ThemeToggle";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { SidebarNavigation } from "./components/SidebarNavigation";
@@ -42,6 +43,7 @@ export function App({ account }: { account: ReactNode }) {
       <main key={path} ref={main} tabIndex={-1}>
         <div className="topbar">
           <Link to="/">Course library</Link>
+          <ThemeToggle />
           {session ? (
             <span>{session.name}</span>
           ) : (

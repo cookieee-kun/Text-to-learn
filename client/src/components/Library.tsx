@@ -63,7 +63,7 @@ export function Cards({
                     {sample.modules.flatMap((m) => m.lessons).length} lessons
                   </div>
                 ) : (
-                  <p className="text-sm mt-2 text-stone-600 line-clamp-3">
+                  <p className="text-sm mt-2 text-muted line-clamp-3">
                     {item.description}
                   </p>
                 )}

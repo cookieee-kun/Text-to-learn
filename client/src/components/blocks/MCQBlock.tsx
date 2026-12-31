@@ -9,12 +9,12 @@ export function MCQBlock({ question, options, answer, explanation }: Quiz) {
       {options.map((option, i) => (
         <label
           key={i}
-          className="flex gap-3 items-center cursor-pointer border rounded-xl border-stone-200 p-3 has-checked:bg-teal-50 has-checked:border-teal-700"
+          className="flex gap-3 items-center cursor-pointer border rounded-xl border-line p-3 has-checked:bg-selected has-checked:border-accent"
         >
           <input
             type="radio"
             name={group}
-            className="accent-teal-700"
+            className="accent-accent"
             checked={choice === i}
             onChange={() => select(i)}
           />
