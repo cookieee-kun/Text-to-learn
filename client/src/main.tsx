@@ -1,3 +1,4 @@
+import { createAuthCache } from "./utils/authCache";
 import { Auth0Provider } from "@auth0/auth0-react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,7 +14,8 @@ const {
   VITE_AUTH0_CLIENT_ID: clientId,
   VITE_AUTH0_AUDIENCE: audience,
 } = import.meta.env;
-
+const cache =
+  domain && clientId ? createAuthCache(domain, clientId) : undefined;
 
 function Root() {
   const navigate = useNavigate();
@@ -26,6 +28,7 @@ function Root() {
   }
   return (
     <Auth0Provider
+      cache={cache}
       domain={domain}
       clientId={clientId}
       authorizationParams={{

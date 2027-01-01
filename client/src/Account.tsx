@@ -1,5 +1,6 @@
+import { LoadingSpinner } from "./components/LoadingSpinner";
 import { useAuth0 } from "@auth0/auth0-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { ReactNode } from "react";
 import { SessionContext } from "./context/SessionContext";
@@ -18,14 +19,20 @@ export function Account({
     user,
   } = useAuth0();
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [subject, setSubject] = useState<string>();
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (isLoading || !isAuthenticated) {
+      setSubject(undefined);
+      return;
+    }
+    setFailed(false);
     const controller = new AbortController();
     async function verify() {
       const token = await getAccessTokenSilently();
       if (controller.signal.aborted) return;
+      if (!token) throw new Error("Missing access token");
       const response = await fetch("/api/me", {
         headers: { Authorization: `Bearer ${token}` },
         signal: controller.signal,
@@ -43,22 +50,41 @@ export function Account({
       if (!controller.signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [isAuthenticated, getAccessTokenSilently, user?.sub]);
+  }, [isLoading, isAuthenticated, getAccessTokenSilently, user?.sub, attempt]);
 
   const name = user?.name || user?.email || "learner";
   const verified =
     isAuthenticated && subject && subject === user?.sub && !failed && !error;
-  const controls = isLoading ? (
-    <p role="status">Checking your session…</p>
-  ) : (
+  const session = useMemo(
+    () =>
+      verified
+        ? {
+            subject,
+            name,
+            token: async () => {
+              const token = await getAccessTokenSilently();
+              if (!token) throw new Error("Missing access token");
+              return token;
+            },
+          }
+        : null,
+    [verified, subject, name, getAccessTokenSilently],
+  );
+  if (isLoading || (isAuthenticated && !verified && !failed && !error)) {
+    return <LoadingSpinner message="Checking your session…" />;
+  }
+  const controls = (
     <div className="grid gap-2 text-sm">
       {(failed || error) && (
-        <p role="alert">
-          We couldn’t verify your session. Try signing in again.
-        </p>
+        <p role="alert">We couldn’t verify your session.</p>
       )}
       {isAuthenticated ? (
         <>
+          {failed && !error && (
+            <Button onClick={() => setAttempt((n) => n + 1)}>
+              Retry verification
+            </Button>
+          )}
           {!failed && !error && (
             <p className="break-words" role="status">
               {verified ? `Signed in as ${name}` : "Verifying access…"}
@@ -88,22 +114,13 @@ export function Account({
       )}
     </div>
   );
+  if (isAuthenticated && !verified) {
+    return (
+      <main className="grid min-h-dvh place-items-center">{controls}</main>
+    );
+  }
   return (
-    <SessionContext.Provider
-      value={
-        verified
-          ? {
-              subject,
-              name,
-              token: async () => {
-                const token = await getAccessTokenSilently();
-                if (!token) throw new Error("Missing access token");
-                return token;
-              },
-            }
-          : null
-      }
-    >
+    <SessionContext.Provider value={session}>
       {children ? children(controls) : controls}
     </SessionContext.Provider>
   );
