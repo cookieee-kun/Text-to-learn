@@ -1,11 +1,8 @@
-import type { AuthenticatedHandler as Handler } from "../types/http.js";
+import type { AuthenticatedHandler as Handler } from "../types/http.types.js";
 import type { Response } from "express";
-import type {
-  CourseChanges,
-  CourseOutline,
-} from "../validators/outline.schema.js";
+import type { CourseChanges, CourseOutline } from "../types/course.types.js";
 import { coursesFor } from "../services/course.service.js";
-import type { CoursePage } from "../validators/course.schema.js";
+import type { PaginationQuery } from "../types/pagination.types.js";
 
 type CourseHandler = Handler<{ id: string }>;
 
@@ -19,8 +16,8 @@ export const create: Handler<object, CourseOutline> = async (req, res) => {
   res.location(`/api/courses/${course._id}`).status(201).json(course);
 };
 
-export const list: Handler<object, CoursePage> = async (req, res) => {
-  const page: CoursePage = res.locals.validated;
+export const list: Handler<object, PaginationQuery> = async (req, res) => {
+  const page: PaginationQuery = res.locals.validated;
   res.json(await coursesFor(req.user!.sub).list(page));
 };
 

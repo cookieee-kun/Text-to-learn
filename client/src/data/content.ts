@@ -1,4 +1,4 @@
-import type { Block } from "../types/course";
+import type { Block } from "../types/block.types";
 
 export const firstLessons: Record<string, Block[]> = {
   python: [

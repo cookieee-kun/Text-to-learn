@@ -1,5 +1,5 @@
 import { useState, useId } from "react";
-import type { Quiz } from "../../types/course";
+import type { Quiz } from "../../types/block.types";
 export function MCQBlock({ question, options, answer, explanation }: Quiz) {
   const [choice, select] = useState<number>();
   const group = useId();

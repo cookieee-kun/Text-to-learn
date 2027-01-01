@@ -31,6 +31,3 @@ export const courseChanges = courseOutline
     (value) => Object.keys(value).length > 0,
     "Provide a title or description",
   );
-
-export type CourseOutline = z.infer<typeof courseOutline>;
-export type CourseChanges = z.infer<typeof courseChanges>;

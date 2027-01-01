@@ -1,4 +1,6 @@
-import type { AuthenticatedHandler } from "../types/http.js";
+import type { GenerateCourseRequest } from "../types/course.types.js";
+import type { GenerateLessonRequest } from "../types/lesson.types.js";
+import type { AuthenticatedHandler } from "../types/http.types.js";
 import {
   generateCourse,
   generateLesson,
@@ -6,7 +8,7 @@ import {
 
 export const createOutline: AuthenticatedHandler<
   object,
-  { topic: string }
+  GenerateCourseRequest
 > = async (req, res) => {
   const course = await generateCourse(
     req.user!.sub,
@@ -16,7 +18,7 @@ export const createOutline: AuthenticatedHandler<
 };
 export const enrichLesson: AuthenticatedHandler<
   object,
-  { lessonId: string }
+  GenerateLessonRequest
 > = async (req, res) => {
   res.json(await generateLesson(req.user!.sub, res.locals.validated.lessonId));
 };

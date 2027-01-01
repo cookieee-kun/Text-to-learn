@@ -5,7 +5,7 @@ import { Lesson } from "../models/lesson.model.js";
 import type {
   CourseChanges,
   CourseOutline,
-} from "../validators/outline.schema.js";
+} from "../types/course.types.js";
 
 const syllabus = {
   path: "modules",

@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { databaseReady } from "../config/database.js";
-import type { AuthenticatedHandler } from "../types/http.js";
+import type { AuthenticatedHandler } from "../types/http.types.js";
 
 export const health: RequestHandler = (_req, res) => {
   res.json({ status: "ok" });

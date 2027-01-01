@@ -1,7 +1,7 @@
 import { Course } from "../models/course.model.js";
 import { Module } from "../models/module.model.js";
 import { Lesson } from "../models/lesson.model.js";
-import type { GeneratedLesson } from "../validators/generation.schema.js";
+import type { GeneratedLesson } from "../types/lesson.types.js";
 
 export async function lessonContext(creator: string, id: string) {
   const lesson = await Lesson.findById(id).lean();

@@ -3,7 +3,7 @@ import { SaveSample } from "../components/SaveSample";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronDown, BookOpen } from "lucide-react";
 import { samples } from "../data/samples";
-import type { Course } from "../types/course";
+import type { Course } from "../types/course.types";
 import { useCourses } from "../hooks/useCourses";
 import { useSession } from "../hooks/useSession";
 import { Notice } from "../components/Library";
@@ -11,7 +11,7 @@ import { Button } from "../components/ui/button";
 
 import { LoadingSpinner } from "../components/LoadingSpinner";
 import { useOutletContext } from "react-router-dom";
-import type { Bookmarks } from "./Home";
+import type { Bookmarks } from "../types/bookmark.types";
 
 export function CoursePage({ byLesson = false }: { byLesson?: boolean }) {
   const { id, courseId } = useParams();
@@ -41,10 +41,8 @@ function Syllabus({
   saved,
   toggle,
   direct,
-}: {
+}: Partial<Bookmarks> & {
   course?: Course;
-  saved?: string[];
-  toggle?: (id: string) => void;
   direct?: string;
 }) {
   const { id, courseId, lessonId, moduleIndex, lessonIndex } = useParams();

@@ -58,4 +58,3 @@ export const generatedLesson = z
       )
     );
   }, "Include headings, prose, a video query and 4–5 final MCQs with explanations");
-export type GeneratedLesson = z.infer<typeof generatedLesson>;

@@ -1,4 +1,4 @@
-import type { Block } from "../types/course";
+import type { Block } from "../types/block.types";
 import { HeadingBlock } from "./blocks/HeadingBlock";
 import { ParagraphBlock } from "./blocks/ParagraphBlock";
 import { CodeBlock } from "./blocks/CodeBlock";

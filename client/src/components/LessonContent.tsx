@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { Lesson } from "../types/course";
+import type { Lesson } from "../types/lesson.types";
 import { useSession } from "../hooks/useSession";
 import { generate } from "../utils/courses";
 import { ErrorMessage } from "./ErrorMessage";
@@ -23,7 +23,7 @@ export function LessonContent({
     const controller = new AbortController();
     const { signal } = controller;
     setError("");
-    generate<Lesson>(session, { lessonId: lesson._id }, signal)
+    generate(session, { lessonId: lesson._id }, signal)
       .then((result) => {
         if (!signal.aborted) setDetails(result);
       })

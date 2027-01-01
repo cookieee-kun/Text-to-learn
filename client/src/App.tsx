@@ -1,3 +1,4 @@
+import type { Bookmarks } from "./types/bookmark.types";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
@@ -58,7 +59,10 @@ export function App({ account }: { account: ReactNode }) {
         {storageError && (
           <ErrorMessage message="Bookmarks are only available until you refresh this page." />
         )}
-        <Outlet key={session?.subject ?? "guest"} context={{ saved, toggle }} />
+        <Outlet
+          key={session?.subject ?? "guest"}
+          context={{ saved, toggle } satisfies Bookmarks}
+        />
       </main>
     </>
   );

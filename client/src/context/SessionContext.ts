@@ -1,7 +1,4 @@
 import { createContext } from "react";
-export type Session = {
-  subject: string;
-  name: string;
-  token: () => Promise<string>;
-};
+import type { Session } from "../types/auth.types";
+
 export const SessionContext = createContext<Session | null>(null);

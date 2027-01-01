@@ -1,11 +1,4 @@
-import { z } from "zod";
-
-export const profile = z.object({
-  sub: z.string().min(1),
-  name: z.string().optional(),
-  email: z.string().optional(),
-});
-export type UserProfile = z.infer<typeof profile>;
+import { profile } from "../validators/auth.schema.js";
 
 export async function getUserInfo(issuer: string, token: string) {
   const response = await fetch(new URL("userinfo", issuer), {

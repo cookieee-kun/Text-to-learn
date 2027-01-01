@@ -15,7 +15,8 @@ import { useCourses } from "../hooks/useCourses";
 import { useSession } from "../hooks/useSession";
 import { Button } from "./ui/button";
 import { Cover, NightSky } from "./Artwork";
-import type { Summary } from "../types/course";
+import type { Bookmarks } from "../types/bookmark.types";
+import type { CourseSummary } from "../types/course.types";
 
 export function Notice({
   message,
@@ -35,22 +36,22 @@ export function Notice({
   );
 }
 
-type Props = { saved: string[]; toggle: (id: string) => void };
-export function Cards({
+function Cards({
   items,
-  saved,
-  toggle,
-  personal = false,
-}: Props & { items: Summary[]; personal?: boolean }) {
+  bookmarks,
+}: {
+  items: CourseSummary[];
+  bookmarks?: Bookmarks;
+}) {
   return (
     <div className="cards">
       {items.map((item) => {
-        const active = saved.includes(item._id);
+        const active = bookmarks?.saved.includes(item._id);
         const sample = samples.find((c) => c._id === item._id);
         return (
           <article key={item._id} className="card">
             <Link to={"/course/" + item._id}>
-              <Cover id={personal ? "design" : item._id} />
+              <Cover id={bookmarks ? item._id : "design"} />
               <div className="p-5">
                 <h3 className="flex justify-between gap-2 font-bold text-lg">
                   {item.title}
@@ -69,12 +70,12 @@ export function Cards({
                 )}
               </div>
             </Link>
-            {!personal && (
+            {bookmarks && (
               <button
                 className="save"
                 aria-label={`Bookmark ${item.title}`}
                 aria-pressed={active}
-                onClick={() => toggle(item._id)}
+                onClick={() => bookmarks.toggle(item._id)}
               >
                 <Bookmark size={17} fill={active ? "currentColor" : "none"} />
               </button>
@@ -88,7 +89,7 @@ export function Cards({
 export function Explore({
   bookmarks = false,
   ...props
-}: Props & { bookmarks?: boolean }) {
+}: Bookmarks & { bookmarks?: boolean }) {
   const [query, setQuery] = useState("");
   const [featured] = samples;
   const visible = samples
@@ -143,7 +144,7 @@ export function Explore({
                 ? "More sample courses"
                 : "Search results"}
           </h2>
-          <Cards items={cards} {...props} />
+          <Cards items={cards} bookmarks={props} />
         </>
       ) : query ? (
         <div className="py-12 text-center">
@@ -172,7 +173,7 @@ export function Library({ embedded = false }: { embedded?: boolean } = {}) {
         <Notice message="Sign in to view your personal courses." />
       ) : (
         <div className="mt-8 mb-8 space-y-6">
-          <Cards items={items} personal saved={[]} toggle={() => {}} />
+          <Cards items={items} />
           {loading ? (
             <LoadingSpinner message="Loading courses…" />
           ) : error ? (

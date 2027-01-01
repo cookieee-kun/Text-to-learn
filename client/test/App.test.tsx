@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes as App } from "../src/routes";
-import { SessionContext, type Session } from "../src/context/SessionContext";
+import type { Session } from "../src/types/auth.types";
+import { SessionContext } from "../src/context/SessionContext";
 import { samples } from "../src/data/samples";
 
 beforeEach(() => {

@@ -1,7 +1,7 @@
 import { Explore, Library } from "../components/Library";
 import { PromptForm } from "../components/PromptForm";
 import { useSession } from "../hooks/useSession";
-export type Bookmarks = { saved: string[]; toggle: (id: string) => void };
+import type { Bookmarks } from "../types/bookmark.types";
 export function Home(props: Bookmarks) {
   const session = useSession();
   return (

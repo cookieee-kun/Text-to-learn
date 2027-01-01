@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Route, Routes, useOutletContext } from "react-router-dom";
 import { App } from "./App";
-import { Home, type Bookmarks } from "./pages/Home";
+import type { Bookmarks } from "./types/bookmark.types";
+import { Home } from "./pages/Home";
 import { AuthPage } from "./pages/AuthPage";
 import { CoursePage } from "./pages/Syllabus";
 import { Explore, Library, Notice } from "./components/Library";

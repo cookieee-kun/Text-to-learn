@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "../hooks/useSession";
-import type { Course } from "../types/course";
+import type { Course } from "../types/course.types";
 import { saveSample } from "../utils/courses";
 import { Button } from "./ui/button";
 import { ErrorMessage } from "./ErrorMessage";

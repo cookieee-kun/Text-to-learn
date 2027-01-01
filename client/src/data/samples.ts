@@ -1,5 +1,5 @@
 import { firstLessons } from "./content";
-import type { Course } from "../types/course";
+import type { Course } from "../types/course.types";
 
 function sample(
   _id: string,

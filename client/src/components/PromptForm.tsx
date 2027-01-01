@@ -3,7 +3,6 @@ import { Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "../hooks/useSession";
 import { generate } from "../utils/courses";
-import type { Course } from "../types/course";
 import { Button } from "./ui/button";
 import { ErrorMessage } from "./ErrorMessage";
 import { LoadingSpinner } from "./LoadingSpinner";
@@ -44,7 +43,7 @@ export function PromptForm() {
         setBusy(true);
         setError("");
         try {
-          const created = await generate<Course>(
+          const created = await generate(
             session,
             { topic: topic.trim() },
             controller.signal,

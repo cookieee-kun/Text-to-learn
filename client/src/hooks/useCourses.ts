@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useSession } from "./useSession";
 import { getCourse, getLibrary } from "../utils/courses";
-import type { Course, Summary } from "../types/course";
+import type { Course, CourseSummary } from "../types/course.types";
 
 export function useCourses(id?: string, byLesson = false) {
   const session = useSession();
   const [data, setData] = useState<{
-    items: Summary[];
+    items: CourseSummary[];
     course?: Course;
     next?: string | null;
   }>({ items: [] });

@@ -1,5 +1,11 @@
-import type { Session } from "../context/SessionContext";
-import type { Course, CoursePage } from "../types/course";
+import type { Session } from "../types/auth.types";
+import type {
+  CourseListResponse,
+  GenerateCourseRequest,
+  GenerateLessonRequest,
+} from "../types/api.types";
+import type { Lesson } from "../types/lesson.types";
+import type { Course } from "../types/course.types";
 
 async function request<T>(
   session: Session,
@@ -36,7 +42,7 @@ export function getLibrary(
   cursor: string,
   signal: AbortSignal,
 ) {
-  return request<CoursePage>(
+  return request<CourseListResponse>(
     session,
     cursor ? "?before=" + encodeURIComponent(cursor) : "",
     signal,
@@ -76,11 +82,21 @@ export async function saveSample(
   return response.json();
 }
 
-export async function generate<T>(
+export function generate(
   session: Session,
-  input: { topic: string } | { lessonId: string },
+  input: GenerateCourseRequest,
   signal: AbortSignal,
-): Promise<T> {
+): Promise<Course>;
+export function generate(
+  session: Session,
+  input: GenerateLessonRequest,
+  signal: AbortSignal,
+): Promise<Lesson>;
+export async function generate(
+  session: Session,
+  input: GenerateCourseRequest | GenerateLessonRequest,
+  signal: AbortSignal,
+): Promise<Course | Lesson> {
   const token = await session.token();
   signal.throwIfAborted();
   const endpoint = "topic" in input ? "generate-course" : "generate-lesson";

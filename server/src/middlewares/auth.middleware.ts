@@ -2,7 +2,7 @@ import { Router, type RequestHandler, type ErrorRequestHandler } from "express";
 import { auth, type PublicKeyInput } from "express-oauth2-jwt-bearer";
 import { getUserInfo } from "../services/auth0.service.js";
 
-export type AuthSettings = { domain: string; audience: string };
+import type { AuthSettings } from "../types/auth.types.js";
 
 export function requireUser(
   settings?: AuthSettings,
