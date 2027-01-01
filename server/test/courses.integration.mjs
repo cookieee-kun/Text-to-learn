@@ -11,6 +11,7 @@ import { Course } from "../src/models/course.model.ts";
 import { Lesson } from "../src/models/lesson.model.ts";
 import { Module } from "../src/models/module.model.ts";
 import { courseRepository } from "../src/dao/course.dao.ts";
+import { completion, syllabus, lessonDetails } from "./generation.fixture.mjs";
 import { outline } from "./outline.fixture.mjs";
 
 test("course CRUD, pagination and owner isolation against local MongoDB", async (t) => {
@@ -155,4 +156,77 @@ test("course CRUD, pagination and owner isolation against local MongoDB", async 
   );
   assert.equal(await Module.countDocuments({ course: saved._id }), 0);
   assert.equal((await request(200, "GET", "")).items.length, 1);
+
+  await t.test(
+    "generate, retry, reuse stored content and prevent cross-user access",
+    async (t) => {
+      process.env.GEMINI_API_KEY = "fixture-key";
+      const http = globalThis.fetch;
+      const calls = [];
+      const started = Promise.withResolvers();
+      const finish = Promise.withResolvers();
+      t.mock.method(globalThis, "fetch", async (url, options) => {
+        if (String(url).startsWith("http://127.0.0.1:"))
+          return http(url, options);
+        calls.push({ url, options });
+        if (calls.length === 1) return completion(syllabus);
+        if (calls.length === 2) return completion({ content: [] });
+        started.resolve();
+        await finish.promise;
+        return completion(lessonDetails);
+      });
+      const create = (status, topic, auth = alice) =>
+        request(status, "POST", "", { topic }, auth, "generate-course");
+      await create(401, "Accessibility", null);
+      await create(400, "   ");
+      const generated = await create(201, "Accessibility");
+      assert.equal(calls.length, 1);
+      const empty = generated.modules[0].lessons[0];
+      assert.deepEqual(empty.content, []);
+      assert.equal(empty.isEnriched, false);
+      const open = (status, auth = alice) =>
+        request(
+          status,
+          "POST",
+          "",
+          { lessonId: empty._id },
+          auth,
+          "generate-lesson",
+        );
+      await open(404, bob);
+      assert.equal(calls.length, 1);
+      await open(502);
+      assert.equal((await Lesson.findById(empty._id)).isEnriched, false);
+      const pending = open(200);
+      await Promise.race([started.promise, pending]);
+      try {
+        await open(409);
+      } finally {
+        finish.resolve();
+      }
+      const enriched = await pending;
+      assert.equal(enriched.isEnriched, true);
+      assert.deepEqual(enriched.content, lessonDetails.content);
+      assert.deepEqual((await open(200)).content, enriched.content);
+      const restored = await request(200, "GET", "/" + generated._id);
+      assert.equal(restored.modules[0].lessons[0].isEnriched, true);
+      assert.equal(restored.modules[0].lessons[1].isEnriched, false);
+      assert.equal(calls.length, 3);
+      assert.equal(calls[0].options.headers["x-goog-api-key"], "fixture-key");
+      assert.ok(!calls[0].url.includes("fixture-key"));
+      const body = JSON.parse(calls[2].options.body);
+      assert.equal(body.generationConfig.responseMimeType, "application/json");
+      assert.equal(
+        body.generationConfig.responseJsonSchema.properties.content.items.anyOf
+          .length,
+        5,
+      );
+      for (const title of [
+        syllabus.title,
+        syllabus.modules[0].title,
+        empty.title,
+      ])
+        assert.ok(body.contents[0].parts[0].text.includes(title));
+    },
+  );
 });

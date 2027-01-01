@@ -1,3 +1,11 @@
+import {
+  createOutline,
+  enrichLesson,
+} from "../controllers/generation.controller.js";
+import {
+  courseRequest,
+  lessonRequest,
+} from "../validators/generation.schema.js";
 import express from "express";
 import * as controller from "../controllers/course.controller.js";
 import { handleError } from "../middlewares/courseError.middleware.js";
@@ -36,4 +44,6 @@ courses
   .get(controller.read)
   .patch(validate(courseChanges), controller.update)
   .delete(controller.remove);
+courses.post("/generate-course", validate(courseRequest), createOutline);
+courses.post("/generate-lesson", validate(lessonRequest), enrichLesson);
 courses.use(handleError);

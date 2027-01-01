@@ -73,7 +73,7 @@ See [local cURL examples](server/requests/README.md). Tests live in server/test 
 
 ## Course navigation
 
-Open / to browse sample courses. Signed-in learners can save a copy from a sample syllabus. Bookmarks under /bookmarks are local to the browser.
+Open / to generate a syllabus or browse sample courses. Signed-in learners can save a copy from a sample syllabus. Bookmarks under /bookmarks are local to the browser.
 
 - /login and /signup redirect to Auth0.
 - /courses lists the signed-in learner’s courses. /course/:id displays a syllabus.
@@ -82,3 +82,18 @@ Open / to browse sample courses. Signed-in learners can save a copy from a sampl
 - Video blocks currently link to YouTube search. API-driven embeds belong to Milestone 9.
 
 Run `npm test -w client` for React tests. Deployment must serve index.html for browser routes.
+
+## Gemini generation (PDF Milestone 8)
+
+Add GEMINI_API_KEY to server/.env and restart the API. The optional GEMINI_MODEL defaults to gemini-3.6-flash. Use the server environment only. Sign in, submit a free-form topic, then open a lesson to request its details. Topics and course, module and lesson titles are sent to the provider. Samples remain usable without a key. The profile service and API authentication must be configured for personal courses.
+
+| Authenticated POST | JSON body | Result |
+| --- | --- | --- |
+| /api/generate-course | `{"topic":"Python for data analysis"}` | 201 and a saved syllabus with empty lesson bodies |
+| /api/generate-lesson | `{"lessonId":"<stored lesson ID>"}` | 200 and the existing or newly generated lesson |
+
+The server validates raw JSON before saving. A generated lesson includes objectives, key topics, suggested readings, explanatory blocks, a video search query and 4–5 final questions with explanations. Generated content can contain inaccuracies. Check the suggested sources before relying on them.
+
+Requests to Gemini time out after 60 seconds. A MongoDB claim prevents simultaneous generation for one lesson and expires after 90 seconds if the process stops. HTTP 409 means the lesson is busy or has changed. Retry after a short wait. Each API process allows 10 generation attempts per user per minute. This local limit resets on restart and is separate from the provider's billing quotas. Reopening saved content uses no Gemini calls.
+
+Run `npm test` and `npm run test:courses` to exercise simulated provider responses and real MongoDB storage. These tests make no billable requests.

@@ -126,3 +126,68 @@ test("sample page saves sample content without supplying an owner", async () => 
     saved.modules?.[0]?.lessons[0]?.content,
   );
 });
+
+test("a free-form topic saves an outline before the first lesson request, then retries failures", async () => {
+  const source = samples[1]!;
+  const outline = {
+    ...source,
+    _id: "generated",
+    title: "Python for data analysis",
+    modules: source.modules.map((m) => ({
+      ...m,
+      lessons: m.lessons.map((l) => ({ ...l, content: [], isEnriched: false })),
+    })),
+  };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
+    .mockResolvedValueOnce(Response.json(outline))
+    .mockResolvedValueOnce(Response.json(outline))
+    .mockResolvedValueOnce(Response.json(outline))
+    .mockResolvedValueOnce(
+      Response.json({ error: "Please retry." }, { status: 502 }),
+    )
+    .mockResolvedValueOnce(Response.json(source.modules[0]!.lessons[0]));
+  vi.stubGlobal("fetch", request);
+  start("/", session);
+  await screen.findByText(/Your library is empty/);
+  fireEvent.change(screen.getByLabelText("What would you like to learn?"), {
+    target: { value: "  Python for data analysis " },
+  });
+  fireEvent.click(screen.getByText("Generate course"));
+  await screen.findByText("First lesson");
+  expect(request.mock.calls[1]?.[0]).toBe("/api/generate-course");
+  expect(JSON.parse(request.mock.calls[1]?.[1].body)).toEqual({
+    topic: outline.title,
+  });
+  expect(request).toHaveBeenCalledTimes(3);
+  fireEvent.click(screen.getByText("First lesson"));
+  await screen.findByText("Please retry.");
+  expect(request.mock.calls[4]?.[0]).toBe("/api/generate-lesson");
+  expect(JSON.parse(request.mock.calls[4]?.[1].body)).toEqual({
+    lessonId: "1-1",
+  });
+  fireEvent.click(screen.getByText("Try again"));
+  await screen.findByText("Give a value a name");
+  expect(request).toHaveBeenCalledTimes(6);
+});
+test("missing Gemini configuration leaves topic available for retry", async () => {
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
+    .mockResolvedValueOnce(
+      Response.json(
+        { error: "Gemini is not configured on the server." },
+        { status: 503 },
+      ),
+    );
+  vi.stubGlobal("fetch", request);
+  start("/", session);
+  await screen.findByText(/Your library is empty/);
+  fireEvent.change(screen.getByLabelText("What would you like to learn?"), {
+    target: { value: "Optics" },
+  });
+  fireEvent.click(screen.getByText("Generate course"));
+  await screen.findByText(/Gemini is not configured/);
+  expect(screen.getByDisplayValue("Optics")).toBeTruthy();
+});

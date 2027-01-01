@@ -1,4 +1,4 @@
-import { LessonRenderer } from "../components/LessonRenderer";
+import { LessonContent } from "../components/LessonContent";
 import { SaveSample } from "../components/SaveSample";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronDown, BookOpen } from "lucide-react";
@@ -87,21 +87,7 @@ function Syllabus({
       <h1>{lesson?.title ?? current.title}</h1>
       {lesson ? (
         <>
-
-          {[
-            ["Learning objectives", lesson.objectives],
-            ["Key topics", lesson.keyTopics],
-            ["Suggested readings", lesson.suggestedReadings],
-          ].map(([title, items]) => (
-            <section key={String(title)}>
-              <h2>{title}</h2>
-              <ul>
-                {Array.isArray(items) &&
-                  items.map((item, i) => <li key={i}>{item}</li>)}
-              </ul>
-            </section>
-          ))}
-          {!!lesson.content?.length && <LessonRenderer key={lesson._id} content={lesson.content} />}
+          <LessonContent key={lesson._id} lesson={lesson} personal={!!course} />
           <div className="flex justify-between flex-wrap gap-3 mt-8">
             {prev && (
               <Button asChild variant="ghost">

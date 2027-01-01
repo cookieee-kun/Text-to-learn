@@ -40,7 +40,7 @@ Verify ordered retrieval, ownership, both directions of references and deletion 
 
 ## 8. AI prompt design (course and lesson generation)
 
-**Pending.** Wire PromptForm to Gemini. generateCoursePrompt(topic) returns raw JSON containing title, description, tags and progressive modules with lesson titles. Persist the outline before generating details. generateLessonPrompt(course, module, lesson) uses the three titles on demand and returns title, objectives and content. Include key topics, suggested resources, a video query, relevant code only and 4–5 concluding MCQs with correct-answer explanations. Verify JSON structure, counts, failure handling and retrieval of stored lessons.
+**Implemented. Live outline and lesson generation verified separately using Gemini 3.1 Flash Lite.** PromptForm submits a free-form topic to the authenticated API. MongoDB integration tests use simulated provider responses. generateCoursePrompt(topic) returns raw JSON containing title, description, tags and progressive modules with lesson titles. Persist the outline before generating details. generateLessonPrompt(course, module, lesson) uses the three titles on demand and returns title, objectives and content. Include key topics, suggested resources, a video query, relevant code only and 4–5 concluding MCQs with correct-answer explanations. Verify JSON structure, counts, failure handling and retrieval of stored lessons.
 
 ## 9. Video generation (YouTube API integration)
 

@@ -75,3 +75,31 @@ export async function saveSample(
   if (!response.ok) throw new Error("Save failed");
   return response.json();
 }
+
+export async function generate<T>(
+  session: Session,
+  input: { topic: string } | { lessonId: string },
+  signal: AbortSignal,
+): Promise<T> {
+  const token = await session.token();
+  signal.throwIfAborted();
+  const endpoint = "topic" in input ? "generate-course" : "generate-lesson";
+  const response = await fetch("/api/" + endpoint, {
+    method: "POST",
+    signal,
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) {
+    const result = await response.json().catch(() => null);
+    throw new Error(
+      typeof result?.error === "string"
+        ? result.error
+        : "Generation failed. Please try again.",
+    );
+  }
+  return response.json();
+}
