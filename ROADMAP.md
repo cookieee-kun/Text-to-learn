@@ -44,7 +44,7 @@ Verify ordered retrieval, ownership, both directions of references and deletion 
 
 ## 9. Video generation (YouTube API integration)
 
-**Pending.** Use the query field specified in steps 8–9 for video blocks. VideoBlock calls /api/youtube?query=... on the backend. Search YouTube Data API v3 with q, type=video, videoEmbeddable=true and 1–3 results. Return a video ID or embed URL for an iframe. Verify playback and empty results. Keep the key server-side as required by step 9.
+**Implemented and tested with mocked YouTube responses. Live playback still needs a configured server key.** Use the query field specified in steps 8–9 for video blocks. VideoBlock calls /api/youtube?query=... on the backend. Search YouTube Data API v3 with q, type=video, videoEmbeddable=true and 1–3 results. Return a video ID or embed URL for an iframe. Verify playback and empty results. Keep the key server-side as required by step 9.
 
 ## 10. Multilingual lesson explanation (Hinglish)
 

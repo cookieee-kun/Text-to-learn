@@ -79,7 +79,7 @@ Open / to generate a syllabus or browse sample courses. Signed-in learners can s
 - /courses lists the signed-in learner’s courses. /course/:id displays a syllabus.
 - /courses/:courseId/module/:moduleIndex/lesson/:lessonIndex opens a lesson using zero-based indices. Try /courses/python/module/0/lesson/0 for all five block types.
 - /lesson/:id accepts a stored lesson ID. Older /explore and /courses links still work.
-- Video blocks currently link to YouTube search. API-driven embeds belong to Milestone 9.
+- Video blocks offer signed-in learners a Load video button. YouTube search links remain available to everyone.
 
 Run `npm test -w client` for React tests. Deployment must serve index.html for browser routes.
 
@@ -97,3 +97,11 @@ The server validates raw JSON before saving. A generated lesson includes objecti
 Requests to Gemini time out after 60 seconds. A MongoDB claim prevents simultaneous generation for one lesson and expires after 90 seconds if the process stops. HTTP 409 means the lesson is busy or has changed. Retry after a short wait. Each API process allows 10 generation attempts per user per minute. This local limit resets on restart and is separate from the provider's billing quotas. Reopening saved content uses no Gemini calls.
 
 Run `npm test` and `npm run test:courses` to exercise simulated provider responses and real MongoDB storage. These tests make no billable requests.
+
+## Lesson videos
+
+Enable YouTube Data API v3 in Google Cloud and restrict a key to that API. Set `YOUTUBE_API_KEY` in `server/.env` and restart the API. Keep the key out of client configuration.
+
+Open a lesson while signed in and select **Load video**. The authenticated GET request to `/api/youtube?query=...` accepts a single trimmed query of 1–500 characters and returns `{ "videoId": "..." }` or `{ "videoId": null }`. Search runs on demand to conserve quota. The browser can cache successful responses for 15 minutes.
+
+For a live check, play the result, switch lessons and confirm the player resets. If the key is missing or search fails, use the external search link. That link also works if YouTube later disables playback for an embedded result.

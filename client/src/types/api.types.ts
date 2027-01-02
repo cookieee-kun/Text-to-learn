@@ -7,3 +7,4 @@ export interface CourseListResponse {
 
 export type GenerateCourseRequest = { topic: string };
 export type GenerateLessonRequest = { lessonId: string };
+export type VideoSearchResponse = { videoId: string | null };

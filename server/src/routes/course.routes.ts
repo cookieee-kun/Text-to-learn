@@ -8,7 +8,6 @@ import {
 } from "../validators/generation.schema.js";
 import express from "express";
 import * as controller from "../controllers/course.controller.js";
-import { handleError } from "../middlewares/courseError.middleware.js";
 import { validate } from "../middlewares/validation.middleware.js";
 import { courseOutline, courseChanges } from "../validators/outline.schema.js";
 import { courseId, pagination } from "../validators/course.schema.js";
@@ -46,4 +45,3 @@ courses
   .delete(controller.remove);
 courses.post("/generate-course", validate(courseRequest), createOutline);
 courses.post("/generate-lesson", validate(lessonRequest), enrichLesson);
-courses.use(handleError);

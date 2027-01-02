@@ -1,3 +1,5 @@
+import { youtube } from "./youtube.routes.js";
+import { handleError } from "../middlewares/courseError.middleware.js";
 import { Router, type RequestHandler } from "express";
 import {
   currentUser,
@@ -11,6 +13,7 @@ export function apiRoutes(authenticate: RequestHandler) {
   router.get("/health", health);
   router.get("/ready", readiness);
   router.get("/me", authenticate, currentUser);
-  router.use(authenticate, courses);
+  router.use(authenticate, youtube, courses);
+  router.use(handleError);
   return router;
 }
